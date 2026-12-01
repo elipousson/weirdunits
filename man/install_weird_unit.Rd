@@ -2,25 +2,86 @@
 % Please edit documentation in R/install_weird_unit.R
 \name{install_weird_unit}
 \alias{install_weird_unit}
-\title{Install a weird units}
+\title{Install a weird unit}
 \usage{
 install_weird_unit(
   name = character(0),
   symbol = NULL,
   def = character(0),
-  def_fmt = c("short", "")
+  symbol_fmt = c("abbreviated", "full", "required", "none")
 )
 }
 \arguments{
-\item{name}{Name(s) for unit. See [units::install_unit()] for details.}
+\item{name}{Name(s) for the unit, e.g. \code{"Horse length"}. Each run of
+characters other than letters, digits, and underscores is replaced with a
+single underscore, and an underscore is added before a leading digit and
+after a trailing digit. \code{"Horse length"} can then be used as
+\code{"Horse_length"} and \code{"Route 66"} as \code{"Route_66_"}. Letters outside
+Latin-1, such as an "O" with a macron, can't be parsed by udunits and are replaced too. See
+\code{\link[units:install_unit]{units::install_unit()}} for details.}
 
-\item{symbol}{If `NULL`, `symbol` is set to match name without vowels, spaces
-or "%" characters.}
+\item{symbol}{Symbol(s) for the unit. Symbols you supply are not changed.
+They can only contain letters, digits, and underscores, and can't start or
+end with a digit, or an error is thrown with a suggested fix. If \code{NULL},
+\code{symbol_fmt} decides what to do.}
 
-\item{def}{If a `units` object is supplied the def value and unit attribute
-are combined.}
+\item{def}{Definition of the unit. Either a string such as \code{"8 ft"} or a
+single \code{units} value such as
+\code{units::as_units(8, "ft")}, which is converted to a string by combining the
+value and the unit. Use \code{character(0)} to install a new base unit.}
+
+\item{symbol_fmt}{What to do when \code{symbol} is \code{NULL}. Ignored if \code{symbol} is
+supplied. The symbol is what \code{units} prints after a value, so this also
+controls how converted values look. One of:
+\itemize{
+\item \code{"abbreviated"} (default): remove vowels (including \code{y}), \verb{\%}
+characters, and spaces from \code{name}, so \code{"Horse length"} becomes
+\code{"Hrs_lngth"}. If nothing is left (e.g. \code{"Aeiou"}), a message is shown
+and the unit is installed without a symbol.
+\item \code{"full"}: use the sanitized name, so \code{"Horse length"} becomes
+\code{"Horse_length"}.
+\item \code{"required"}: throw an error. Use this to make sure every unit you
+install has a symbol you chose.
+\item \code{"none"}: install the unit without a symbol.
+}}
+}
+\value{
+Invisibly, the sanitized \code{name} that the unit was installed under.
 }
 \description{
-[install_weird_unit()] is a wrapper for [units::install_unit()] with some
-small convenience features.
+\code{\link[=install_weird_unit]{install_weird_unit()}} is a wrapper for \code{\link[units:install_unit]{units::install_unit()}} with some
+small convenience features: \code{name} is cleaned up so that udunits can parse
+it again, a \code{symbol} is made for you if you don't supply one, and \code{def} can
+be a \code{units} object.
+}
+\details{
+\code{\link[units:install_unit]{units::install_unit()}} accepts names and symbols that can't be used
+afterwards. udunits reads \code{"^"}, \code{"/"}, \code{"-"}, and spaces as operators and a
+trailing digit as an exponent (\code{"m2"} is \code{m^2}), so a unit named
+\code{"Route 66"} or \code{"St. Paul's"} installs without error but then fails in
+\code{\link[units:set_units]{units::set_units()}}. To avoid this, \code{\link[=install_weird_unit]{install_weird_unit()}} cleans up \code{name}
+and checks \code{symbol}.
+
+Installed units are added to the udunits database for the current R session
+only. They are not saved and have to be installed again in each new session.
+udunits also won't install two units with exactly the same definition, so
+defining a second unit as, for example, \code{"1 m"} fails if another unit
+already has that definition.
+}
+\examples{
+install_weird_unit("Horse length", def = "8 ft")
+
+units::set_units(units::as_units(1, "km"), "Horse_length")
+
+# Print converted values with the full name instead of an abbreviation
+install_weird_unit("Bus length", def = "12 m", symbol_fmt = "full")
+
+units::set_units(units::as_units(1, "km"), "Bus_length")
+
+# Use a units object as the definition
+install_weird_unit(
+  "Football field",
+  symbol = "ftbl",
+  def = units::as_units(100, "yd")
+)
 }
