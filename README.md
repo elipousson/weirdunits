@@ -113,6 +113,28 @@ set_units(set_units(1000000, "acre"), "Yosemite_National_Park")
 #> 1.336841 [Yosemite_National_Park]
 ```
 
+### Notable structures
+
+Looking up each item one at a time is slow, so weirdunits includes
+`notable_structures`, a table of notable buildings, towers, bridges,
+dams, and other structures with their measurements already looked up.
+Each measurement is a `units` value that can be used directly:
+
+``` r
+eiffel_tower <- subset(notable_structures, name == "Eiffel Tower")
+
+install_weird_unit(
+  name = eiffel_tower$name,
+  def = eiffel_tower$height,
+  symbol_fmt = "full"
+)
+
+# How many Eiffel Towers tall is the Empire State Building?
+empire_state <- subset(notable_structures, name == "Empire State Building")
+set_units(empire_state$height, "Eiffel_Tower", mode = "standard")
+#> 1.372727 [Eiffel_Tower]
+```
+
 ### Finding other properties
 
 `unit_property` is a short list of properties that take units.
@@ -138,3 +160,18 @@ wikidata_quantity_property |>
 #> 10 P2362 time_to_altitude       
 #> # ℹ 28 more rows
 ```
+
+## Improving the data
+
+The measurements come from Wikidata, and some of them are wrong or
+describe part of a structure instead of the whole (a tower of a
+building, for example). Wikidata can be edited by anyone, so fixing a
+value there helps everyone who uses it.
+[`data-raw/wikidata_issues.csv`](data-raw/wikidata_issues.csv) lists the
+values that `notable_structures` works around, with a link to each item.
+If you correct a value, please cite a source, and add an “applies to
+part” qualifier to measurements that are about a part of a structure.
+The [Wikidata
+introduction](https://www.wikidata.org/wiki/Wikidata:Introduction)
+explains how to get started. Corrections show up in `notable_structures`
+the next time `data-raw/buildings.R` is run.
