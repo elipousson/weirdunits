@@ -27,29 +27,29 @@ library(dplyr)
 # subclass of the class. That is too broad for "monument" (over 1,400
 # subclasses) and "building", so only those exact classes are used.
 structure_classes <- tibble::tribble(
-  ~class,                ~qid,       ~subclasses,
-  "skyscraper",          "Q11303",   TRUE,
-  "tower block",         "Q18142",   TRUE,
-  "tower",               "Q12518",   TRUE,
-  "suspension bridge",   "Q12570",   TRUE,
-  "cable-stayed bridge", "Q158555",  TRUE,
-  "bridge",              "Q12280",   TRUE,
-  "tunnel",              "Q44377",   TRUE,
-  "dam",                 "Q12323",   TRUE,
-  "pyramid",             "Q12516",   TRUE,
-  "lighthouse",          "Q39715",   TRUE,
-  "statue",              "Q179700",  TRUE,
-  "monument",            "Q4989906", FALSE,
-  "stadium",             "Q483110",  TRUE,
-  "arena",               "Q641226",  TRUE,
-  "cathedral",           "Q2977",    TRUE,
-  "church building",     "Q16970",   TRUE,
-  "mosque",              "Q32815",   TRUE,
-  "temple",              "Q44539",   TRUE,
-  "castle",              "Q23413",   TRUE,
-  "palace",              "Q16560",   TRUE,
-  "office building",     "Q1021645", TRUE,
-  "building",            "Q41176",   FALSE
+  ~class                , ~qid       , ~subclasses ,
+  "skyscraper"          , "Q11303"   , TRUE        ,
+  "tower block"         , "Q18142"   , TRUE        ,
+  "tower"               , "Q12518"   , TRUE        ,
+  "suspension bridge"   , "Q12570"   , TRUE        ,
+  "cable-stayed bridge" , "Q158555"  , TRUE        ,
+  "bridge"              , "Q12280"   , TRUE        ,
+  "tunnel"              , "Q44377"   , TRUE        ,
+  "dam"                 , "Q12323"   , TRUE        ,
+  "pyramid"             , "Q12516"   , TRUE        ,
+  "lighthouse"          , "Q39715"   , TRUE        ,
+  "statue"              , "Q179700"  , TRUE        ,
+  "monument"            , "Q4989906" , FALSE       ,
+  "stadium"             , "Q483110"  , TRUE        ,
+  "arena"               , "Q641226"  , TRUE        ,
+  "cathedral"           , "Q2977"    , TRUE        ,
+  "church building"     , "Q16970"   , TRUE        ,
+  "mosque"              , "Q32815"   , TRUE        ,
+  "temple"              , "Q44539"   , TRUE        ,
+  "castle"              , "Q23413"   , TRUE        ,
+  "palace"              , "Q16560"   , TRUE        ,
+  "office building"     , "Q1021645" , TRUE        ,
+  "building"            , "Q41176"   , FALSE
 )
 
 # Classes per query. Queries that list many classes can time out.
@@ -118,7 +118,9 @@ query_wikidata_uncached <- function(query) {
     # times out, which httr2 doesn't retry by default.
     httr2::req_retry(
       max_tries = 4,
-      is_transient = \(resp) httr2::resp_status(resp) %in% c(429, 500, 502, 503, 504),
+      is_transient = \(resp) {
+        httr2::resp_status(resp) %in% c(429, 500, 502, 503, 504)
+      },
       backoff = \(i) 5 * i
     ) |>
     httr2::req_throttle(rate = 0.5) |>
@@ -203,7 +205,10 @@ get_class_candidates <- function(class, qid, subclasses) {
     "Finding {.val {class}} structures in {length(class_qids)} class{?es}"
   )
 
-  found <- split(class_qids, ceiling(seq_along(class_qids) / classes_per_query)) |>
+  found <- split(
+    class_qids,
+    ceiling(seq_along(class_qids) / classes_per_query)
+  ) |>
     purrr::map(get_candidates) |>
     purrr::list_rbind() |>
     ensure_columns("itemDescription")
@@ -438,7 +443,13 @@ notable_structures <- candidates |>
   mutate(
     across(
       all_of(names(measurements)),
-      \(x) units::set_units(x, measurement_units[[cur_column()]], mode = "standard")
+      \(x) {
+        units::set_units(
+          x,
+          measurement_units[[cur_column()]],
+          mode = "standard"
+        )
+      }
     )
   ) |>
   select(

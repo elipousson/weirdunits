@@ -17,7 +17,8 @@ test_that("wikidata_quantity_property uses the documented kinds", {
   expect_true(all(
     wikidata_quantity_property[["datatype"]][
       wikidata_quantity_property[["kind"]] == "date"
-    ] == "time"
+    ] ==
+      "time"
   ))
 })
 
@@ -25,14 +26,30 @@ test_that("notable_structures has the documented columns and units", {
   expect_named(
     notable_structures,
     c(
-      "qid", "name", "label", "description", "class", "sitelinks",
-      "height", "length", "width", "diameter", "area", "volume", "mass"
+      "qid",
+      "name",
+      "label",
+      "description",
+      "class",
+      "sitelinks",
+      "height",
+      "length",
+      "width",
+      "diameter",
+      "area",
+      "volume",
+      "mass"
     )
   )
 
   expected_units <- c(
-    height = "m", length = "m", width = "m", diameter = "m",
-    area = "m^2", volume = "m^3", mass = "kg"
+    height = "m",
+    length = "m",
+    width = "m",
+    diameter = "m",
+    area = "m^2",
+    volume = "m^3",
+    mass = "kg"
   )
 
   for (measurement in names(expected_units)) {
@@ -62,7 +79,15 @@ test_that("notable_structures names can be installed as units", {
 })
 
 test_that("every structure in notable_structures has a measurement", {
-  measurements <- c("height", "length", "width", "diameter", "area", "volume", "mass")
+  measurements <- c(
+    "height",
+    "length",
+    "width",
+    "diameter",
+    "area",
+    "volume",
+    "mass"
+  )
   has_value <- vapply(
     measurements,
     \(x) !is.na(notable_structures[[x]]),

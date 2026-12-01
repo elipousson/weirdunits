@@ -1,11 +1,18 @@
 # A unit item with a "conversion to SI unit" (P2370) statement
-unit_item <- function(amount = NULL, unit = "http://www.wikidata.org/entity/Q11574") {
+unit_item <- function(
+  amount = NULL,
+  unit = "http://www.wikidata.org/entity/Q11574"
+) {
   claims <- list()
 
   if (!is.null(amount)) {
-    claims$P2370 <- list(list(mainsnak = list(datavalue = list(
-      value = list(amount = amount, unit = unit)
-    ))))
+    claims$P2370 <- list(list(
+      mainsnak = list(
+        datavalue = list(
+          value = list(amount = amount, unit = unit)
+        )
+      )
+    ))
   }
 
   list(claims = claims)

@@ -42,7 +42,13 @@ test_that("weird_unit_symbol() removes vowels regardless of case", {
 })
 
 test_that("check_weird_unit_symbol() rejects symbols udunits can't parse", {
-  expect_silent(check_weird_unit_symbol(c("hrs", "a2b", "q", "tw_6_", "Caf\u00e9")))
+  expect_silent(check_weird_unit_symbol(c(
+    "hrs",
+    "a2b",
+    "q",
+    "tw_6_",
+    "Caf\u00e9"
+  )))
 
   expect_error(check_weird_unit_symbol("tw6"), "tw6_")
   expect_error(check_weird_unit_symbol("ab12"), "ab12_")
@@ -115,10 +121,19 @@ test_that("install_weird_unit() copes with % and names with no symbol", {
 })
 
 test_that("weird_unit_default_symbol() follows symbol_fmt", {
-  expect_equal(weird_unit_default_symbol("Horse_length", "abbreviated"), "Hrs_lngth")
-  expect_equal(weird_unit_default_symbol("Horse_length", "full"), "Horse_length")
+  expect_equal(
+    weird_unit_default_symbol("Horse_length", "abbreviated"),
+    "Hrs_lngth"
+  )
+  expect_equal(
+    weird_unit_default_symbol("Horse_length", "full"),
+    "Horse_length"
+  )
   expect_equal(weird_unit_default_symbol("Horse_length", "none"), character(0))
-  expect_error(weird_unit_default_symbol("Horse_length", "required"), "required")
+  expect_error(
+    weird_unit_default_symbol("Horse_length", "required"),
+    "required"
+  )
   expect_message(
     out <- weird_unit_default_symbol("Aeiou", "abbreviated"),
     "Can't abbreviate"
@@ -138,7 +153,11 @@ test_that("install_weird_unit() uses symbol_fmt = \"full\" as the printed symbol
 
 test_that("install_weird_unit(symbol_fmt = \"required\") errors before installing", {
   expect_error(
-    install_weird_unit("Test widget six", def = "31.5 m", symbol_fmt = "required"),
+    install_weird_unit(
+      "Test widget six",
+      def = "31.5 m",
+      symbol_fmt = "required"
+    ),
     "required"
   )
   expect_error(
@@ -159,12 +178,23 @@ test_that("install_weird_unit(symbol_fmt = \"required\") errors before installin
 })
 
 test_that("install_weird_unit() ignores symbol_fmt when symbol is supplied", {
-  local_weird_unit("Test widget seven", symbol = "twsvn", def = "37.5 m", symbol_fmt = "full")
-  expect_equal(format(units::set_units(units::as_units(75, "m"), "twsvn")), "2 [twsvn]")
+  local_weird_unit(
+    "Test widget seven",
+    symbol = "twsvn",
+    def = "37.5 m",
+    symbol_fmt = "full"
+  )
+  expect_equal(
+    format(units::set_units(units::as_units(75, "m"), "twsvn")),
+    "2 [twsvn]"
+  )
 })
 
 test_that("install_weird_unit() validates symbol_fmt", {
-  expect_error(install_weird_unit("x", def = "1 m", symbol_fmt = "bogus"), "symbol_fmt")
+  expect_error(
+    install_weird_unit("x", def = "1 m", symbol_fmt = "bogus"),
+    "symbol_fmt"
+  )
 })
 
 test_that("install_weird_unit() reports unit and cause on failure", {
@@ -178,7 +208,10 @@ test_that("install_weird_unit() reports unit and cause on failure", {
 
 test_that("install_weird_unit() validates name", {
   expect_error(install_weird_unit(1, def = "1 m"), "must be a character")
-  expect_error(install_weird_unit(NA_character_, def = "1 m"), "must be a character")
+  expect_error(
+    install_weird_unit(NA_character_, def = "1 m"),
+    "must be a character"
+  )
 })
 
 test_that("install_weird_unit() makes units that can be used afterwards", {

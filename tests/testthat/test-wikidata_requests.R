@@ -3,7 +3,9 @@ skip_if_not_installed("tidywikidatar")
 
 entity_response <- function(id = "Q1", claims = list()) {
   httr2::response_json(
-    body = list(entities = rlang::set_names(list(list(id = id, claims = claims)), id))
+    body = list(
+      entities = rlang::set_names(list(list(id = id, claims = claims)), id)
+    )
   )
 }
 
@@ -124,7 +126,9 @@ test_that("get_wikidata_item() explains failed requests and doesn't cache them",
 test_that("get_wikidata_item() returns an empty list if there is no entity", {
   local_clean_item_cache()
   withr::local_options(weirdunits.wikidata_wait = 0)
-  httr2::local_mocked_responses(list(httr2::response_json(body = list(entities = list()))))
+  httr2::local_mocked_responses(list(httr2::response_json(
+    body = list(entities = list())
+  )))
 
   expect_equal(get_wikidata_item("Q1"), list())
 })
@@ -144,7 +148,10 @@ test_that("tw_get_qualified_property() works against Wikidata", {
   tidywikidatar::tw_enable_cache(SQLite = TRUE)
   tidywikidatar::tw_set_cache_folder(withr::local_tempdir())
 
-  out <- tw_get_qualified_property("Q7061741", unit_property$conversion_to_SI_unit)
+  out <- tw_get_qualified_property(
+    "Q7061741",
+    unit_property$conversion_to_SI_unit
+  )
 
   expect_equal(out$properties$unit_label, "metre")
   expect_equal(out$properties$unit_value[[1]], units::as_units(2.4, "m"))

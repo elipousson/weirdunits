@@ -1,5 +1,8 @@
 # Statements as returned by `tidywikidatar::tw_get_item()`: an unsimplified list.
-quantity_statement <- function(amount, unit = "http://www.wikidata.org/entity/Q11573") {
+quantity_statement <- function(
+  amount,
+  unit = "http://www.wikidata.org/entity/Q11573"
+) {
   list(
     mainsnak = list(
       snaktype = "value",
@@ -24,13 +27,21 @@ test_that("parse_quantity_statements() reads amount and unit ID", {
 
   expect_equal(
     out,
-    tibble::tibble(id = "Q1", property = "P2370", amount = "+2.4", unit = "Q11573")
+    tibble::tibble(
+      id = "Q1",
+      property = "P2370",
+      amount = "+2.4",
+      unit = "Q11573"
+    )
   )
 })
 
 test_that("parse_quantity_statements() keeps every statement", {
   out <- parse_quantity_statements(
-    list(quantity_statement("+453"), quantity_statement("+1500", "http://www.wikidata.org/entity/Q3710")),
+    list(
+      quantity_statement("+453"),
+      quantity_statement("+1500", "http://www.wikidata.org/entity/Q3710")
+    ),
     "Q9188",
     "P2048"
   )
@@ -49,7 +60,11 @@ test_that("parse_quantity_statements() handles unitless and non-quantity values"
   )
   no_value <- list(mainsnak = list(snaktype = "novalue"))
 
-  out <- parse_quantity_statements(list(unitless, item_value, no_value), "Q1", "P1")
+  out <- parse_quantity_statements(
+    list(unitless, item_value, no_value),
+    "Q1",
+    "P1"
+  )
 
   expect_equal(out$amount, "+12")
   expect_equal(out$unit, "1")
@@ -57,8 +72,10 @@ test_that("parse_quantity_statements() handles unitless and non-quantity values"
 
 test_that("parse_quantity_statements() returns an empty tibble for no statements", {
   expected <- tibble::tibble(
-    id = character(), property = character(),
-    amount = character(), unit = character()
+    id = character(),
+    property = character(),
+    amount = character(),
+    unit = character()
   )
 
   expect_equal(parse_quantity_statements(NULL, "Q1", "P1"), expected)
@@ -95,21 +112,35 @@ test_that("add_unit_values() adds units objects", {
 
 test_that("add_unit_values() doesn't duplicate rows for repeated statements", {
   properties <- tibble::tibble(
-    id = "Q1", property = "P1", value = "+10", rank = "normal"
+    id = "Q1",
+    property = "P1",
+    value = "+10",
+    rank = "normal"
   )
   statements <- tibble::tibble(
-    id = "Q1", property = "P1", amount = c("+10", "+10"),
-    unit = "Q11573", unit_label = "metre"
+    id = "Q1",
+    property = "P1",
+    amount = c("+10", "+10"),
+    unit = "Q11573",
+    unit_label = "metre"
   )
 
   expect_equal(nrow(add_unit_values(properties, statements)), 1)
 })
 
 test_that("add_unit_values() warns and uses NA for unknown units", {
-  properties <- tibble::tibble(id = "Q1", property = "P1", value = "+1", rank = "normal")
+  properties <- tibble::tibble(
+    id = "Q1",
+    property = "P1",
+    value = "+1",
+    rank = "normal"
+  )
   statements <- tibble::tibble(
-    id = "Q1", property = "P1", amount = "+1",
-    unit = "Q99", unit_label = "football pitch"
+    id = "Q1",
+    property = "P1",
+    amount = "+1",
+    unit = "Q99",
+    unit_label = "football pitch"
   )
 
   expect_warning(
@@ -155,7 +186,12 @@ test_that("tw_get_qualified_property() returns the same shape when nothing is fo
   skip_if_not_installed("httr2")
   local_mocked_bindings(
     tw_get_property = function(...) {
-      tibble::tibble(id = "Q1", property = NA_character_, value = NA_character_, rank = NA_character_)
+      tibble::tibble(
+        id = "Q1",
+        property = NA_character_,
+        value = NA_character_,
+        rank = NA_character_
+      )
     },
     .package = "tidywikidatar"
   )
@@ -176,20 +212,32 @@ test_that("tw_get_qualified_property() returns units and no qualifiers", {
   skip_if_not_installed("httr2")
   local_mocked_bindings(
     get_wikidata_item = function(id, ...) {
-      list(claims = list(P2046 = list(
-        quantity_statement("+10", "http://www.wikidata.org/entity/Q25343")
-      )))
+      list(
+        claims = list(
+          P2046 = list(
+            quantity_statement("+10", "http://www.wikidata.org/entity/Q25343")
+          )
+        )
+      )
     }
   )
   local_mocked_bindings(
     tw_get_property = function(...) {
-      tibble::tibble(id = "Q1", property = "P2046", value = "+10", rank = "normal")
+      tibble::tibble(
+        id = "Q1",
+        property = "P2046",
+        value = "+10",
+        rank = "normal"
+      )
     },
     tw_get_label = function(id, ...) rep("square kilometre", length(id)),
     tw_get_qualifiers = function(id, p, ...) {
       tibble::tibble(
-        id = id, property = p, qualifier_id = NA_character_,
-        qualifier_property = NA_character_, qualifier_value = NA_character_,
+        id = id,
+        property = p,
+        qualifier_id = NA_character_,
+        qualifier_property = NA_character_,
+        qualifier_value = NA_character_,
         set = NA_real_
       )
     },
@@ -200,7 +248,10 @@ test_that("tw_get_qualified_property() returns units and no qualifiers", {
 
   expect_named(out, c("data", "properties", "qualifiers"))
   expect_equal(names(out$properties), names(empty_properties()))
-  expect_equal(out$properties$unit_value[[1]], units::as_units(10, "kilometre^2"))
+  expect_equal(
+    out$properties$unit_value[[1]],
+    units::as_units(10, "kilometre^2")
+  )
   expect_equal(out$qualifiers, empty_qualifiers())
 })
 
@@ -224,8 +275,11 @@ test_that("tw_get_qualified_property() warns for entities without the property",
     tw_get_label = function(id, ...) rep("metre", length(id)),
     tw_get_qualifiers = function(id, p, ...) {
       tibble::tibble(
-        id = id, property = p, qualifier_id = NA_character_,
-        qualifier_property = NA_character_, qualifier_value = NA_character_,
+        id = id,
+        property = p,
+        qualifier_id = NA_character_,
+        qualifier_property = NA_character_,
+        qualifier_value = NA_character_,
         set = NA_real_
       )
     },
@@ -249,14 +303,22 @@ test_that("tw_get_qualified_property() passes fetched items to tw_get_qualifiers
   passed <- NULL
   local_mocked_bindings(
     tw_get_property = function(...) {
-      tibble::tibble(id = "Q1", property = "P2046", value = "+10", rank = "normal")
+      tibble::tibble(
+        id = "Q1",
+        property = "P2046",
+        value = "+10",
+        rank = "normal"
+      )
     },
     tw_get_label = function(id, ...) rep("metre", length(id)),
     tw_get_qualifiers = function(id, p, ..., id_l = NULL) {
       passed <<- id_l
       tibble::tibble(
-        id = id, property = p, qualifier_id = NA_character_,
-        qualifier_property = NA_character_, qualifier_value = NA_character_,
+        id = id,
+        property = p,
+        qualifier_id = NA_character_,
+        qualifier_property = NA_character_,
+        qualifier_value = NA_character_,
         set = NA_real_
       )
     },
@@ -279,7 +341,12 @@ test_that("tw_get_qualified_property() labels qualifiers with one lookup per ID"
   label_calls <- list()
   local_mocked_bindings(
     tw_get_property = function(...) {
-      tibble::tibble(id = "Q1", property = "P2048", value = "+453", rank = "normal")
+      tibble::tibble(
+        id = "Q1",
+        property = "P2048",
+        value = "+453",
+        rank = "normal"
+      )
     },
     tw_get_label = function(id, ...) {
       label_calls[[length(label_calls) + 1]] <<- id
@@ -288,7 +355,8 @@ test_that("tw_get_qualified_property() labels qualifiers with one lookup per ID"
     tw_get_property_label = function(property, ...) paste("property", property),
     tw_get_qualifiers = function(id, p, ..., id_l = NULL) {
       tibble::tibble(
-        id = "Q1", property = "P2048",
+        id = "Q1",
+        property = "P2048",
         qualifier_id = c("Q10", "Q10", "Q11"),
         qualifier_property = "P1013",
         qualifier_value = c("Q20", "Q20", "Q21"),
@@ -325,12 +393,17 @@ test_that("as_wikidata_units() keeps long udunits errors short", {
 
 test_that("add_unit_values() parses Wikidata amounts", {
   properties <- tibble::tibble(
-    id = "Q1", property = "P1",
-    value = c("+10", "-5", "+0.00012", "+1.5e3"), rank = "normal"
+    id = "Q1",
+    property = "P1",
+    value = c("+10", "-5", "+0.00012", "+1.5e3"),
+    rank = "normal"
   )
   statements <- tibble::tibble(
-    id = "Q1", property = "P1", amount = properties$value,
-    unit = "Q11573", unit_label = "metre"
+    id = "Q1",
+    property = "P1",
+    amount = properties$value,
+    unit = "Q11573",
+    unit_label = "metre"
   )
 
   out <- add_unit_values(properties, statements)

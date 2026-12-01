@@ -54,7 +54,9 @@ as_weird_duration <- function(x) {
     vapply(
       x,
       \(element) {
-        if (is.null(element) || (!inherits(element, "units") && is.na(element))) {
+        if (
+          is.null(element) || (!inherits(element, "units") && is.na(element))
+        ) {
           return(NA_real_)
         }
         units_seconds(element, call = call)
@@ -131,7 +133,9 @@ statement_seconds <- function(x, call = rlang::caller_env()) {
   units <- unique(x[["unit"]][!is.na(x[["unit"]])])
   per_second <- purrr::map_dbl(
     rlang::set_names(units),
-    \(unit) wikidata_unit_seconds(unit, x[["unit_label"]][match(unit, x[["unit"]])])
+    \(unit) {
+      wikidata_unit_seconds(unit, x[["unit_label"]][match(unit, x[["unit"]])])
+    }
   )
 
   factor <- unname(per_second[x[["unit"]]])
