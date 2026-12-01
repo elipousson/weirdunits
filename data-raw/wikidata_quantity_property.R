@@ -163,6 +163,11 @@ classify_property <- function(datatype, unit_label, is_currency, dimension) {
   list(kind = "other", dimension = NA_character_)
 }
 
+# Properties whose units are durations but that are not a length of time in the
+# usual sense: a UTC offset (P2907) and a time index (P4895), a position in a
+# recording. as_weird_duration() is not meant for them.
+not_durations <- c("P2907", "P4895")
+
 wikidata_quantity_property <- long |>
   dplyr::summarise(
     classified = list(
@@ -188,7 +193,16 @@ wikidata_quantity_property <- long |>
       .data$name
     )
   ) |>
-  dplyr::mutate(id_number = as.integer(sub("^P", "", .data$id))) |>
+  dplyr::mutate(
+    # The lubridate class that as_weird_duration() and friends return. Only
+    # durations for now.
+    lubridate_class = dplyr::if_else(
+      .data$dimension %in% "duration" & !.data$id %in% not_durations,
+      "Duration",
+      NA_character_
+    ),
+    id_number = as.integer(sub("^P", "", .data$id))
+  ) |>
   dplyr::arrange(.data$id_number) |>
   dplyr::select(
     "id",
@@ -198,6 +212,7 @@ wikidata_quantity_property <- long |>
     "datatype",
     "kind",
     "dimension",
+    "lubridate_class",
     "allowed_units"
   )
 

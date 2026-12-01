@@ -32,7 +32,9 @@
 #' @param def Definition of the unit. Either a string such as `"8 ft"` or a
 #'   single `units` value such as
 #'   `units::as_units(8, "ft")`, which is converted to a string by combining the
-#'   value and the unit. Use `character(0)` to install a new base unit.
+#'   value and the unit, or a single lubridate Duration (see
+#'   [as_weird_duration()]), which is defined in seconds. Use `character(0)` to
+#'   install a new base unit.
 #' @param symbol_fmt What to do when `symbol` is `NULL`. Ignored if `symbol` is
 #'   supplied. The symbol is what `units` prints after a value, so this also
 #'   controls how converted values look. One of:
@@ -240,9 +242,31 @@ weird_unit_def <- function(def, call = rlang::caller_env()) {
     ))
   }
 
+  # lubridate is only suggested, so the classes are checked by name.
+  if (inherits(def, "Period")) {
+    cli::cli_abort(
+      c(
+        "{.arg def} can't be a {.cls Period}, which has no fixed length.",
+        "i" = "Use a {.cls Duration}, e.g. from {.fn as_weird_duration}."
+      ),
+      call = call
+    )
+  }
+
+  if (inherits(def, "Duration")) {
+    if (length(def) != 1 || is.na(def)) {
+      cli::cli_abort(
+        "{.arg def} must be a single, non-missing {.cls Duration}, not a vector of length {length(def)}.",
+        call = call
+      )
+    }
+
+    return(paste(as.character(as.numeric(def)), "s"))
+  }
+
   if (!is.character(def) || length(def) > 1 || anyNA(def)) {
     cli::cli_abort(
-      "{.arg def} must be a single string, a single {.cls units} value, or {.code character(0)}, not {.obj_type_friendly {def}}.",
+      "{.arg def} must be a single string, a single {.cls units} or {.cls Duration} value, or {.code character(0)}, not {.obj_type_friendly {def}}.",
       call = call
     )
   }

@@ -16,6 +16,10 @@ lower-case ID is appended.}
 \item{kind}{One of the kinds listed above.}
 \item{dimension}{Physical dimension, e.g. \code{"length"}, \code{"duration"}, or
 \code{NA}.}
+\item{lubridate_class}{\code{"Duration"} for properties that
+\code{\link[=as_weird_duration]{as_weird_duration()}} can convert, otherwise \code{NA}. Properties with a
+duration \code{dimension} that aren't a length of time (a UTC offset and a
+time index) are \code{NA}.}
 \item{allowed_units}{List column of English labels of the units allowed
 by the property's constraint. Empty if there is no constraint.}
 }

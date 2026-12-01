@@ -26,6 +26,7 @@ Imports:
     units
 Suggests:
     httr2,
+    lubridate,
     testthat (>= 3.0.0),
     tidywikidatar,
     withr

@@ -28,7 +28,9 @@ end with a digit, or an error is thrown with a suggested fix. If \code{NULL},
 \item{def}{Definition of the unit. Either a string such as \code{"8 ft"} or a
 single \code{units} value such as
 \code{units::as_units(8, "ft")}, which is converted to a string by combining the
-value and the unit. Use \code{character(0)} to install a new base unit.}
+value and the unit, or a single lubridate Duration (see
+\code{\link[=as_weird_duration]{as_weird_duration()}}), which is defined in seconds. Use \code{character(0)} to
+install a new base unit.}
 
 \item{symbol_fmt}{What to do when \code{symbol} is \code{NULL}. Ignored if \code{symbol} is
 supplied. The symbol is what \code{units} prints after a value, so this also

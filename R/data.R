@@ -73,6 +73,10 @@
 #'   \item{kind}{One of the kinds listed above.}
 #'   \item{dimension}{Physical dimension, e.g. `"length"`, `"duration"`, or
 #'     `NA`.}
+#'   \item{lubridate_class}{`"Duration"` for properties that
+#'     [as_weird_duration()] can convert, otherwise `NA`. Properties with a
+#'     duration `dimension` that aren't a length of time (a UTC offset and a
+#'     time index) are `NA`.}
 #'   \item{allowed_units}{List column of English labels of the units allowed
 #'     by the property's constraint. Empty if there is no constraint.}
 #' }
