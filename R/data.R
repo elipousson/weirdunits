@@ -92,3 +92,89 @@
 #'
 #' table(wikidata_quantity_property$kind)
 "wikidata_quantity_property"
+
+#' Notable buildings and other structures
+#'
+#' Measurements of notable buildings, towers, bridges, dams, monuments, and
+#' other structures, taken from Wikidata. Each measurement is a
+#' [units][units::as_units] value, so a row can be used to define a unit with
+#' [install_weird_unit()].
+#'
+#' ## Selection
+#'
+#' Notability is approximated by the number of Wikimedia sites (Wikipedia
+#' languages and sister projects) that have a page about the item, which
+#' Wikidata calls "sitelinks". The table has up to 40 structures from each of
+#' the classes in `class`, which have at least 15 sitelinks, an English
+#' Wikipedia article, and at least one measurement. Items that are an instance of
+#' a subclass of a class are included, e.g. a "clock tower" is a "tower".
+#'
+#' Structures that are small (no dimension of 5 meters or more, and an area under
+#' 25 square meters) are left out, so museum sculptures are not included.
+#'
+#' ## Data quality
+#'
+#' The measurements are Wikidata values converted to meters, square meters,
+#' cubic meters, or kilograms. Some things to know:
+#'
+#' - Statements that are about a part of a structure, such as the exhibition
+#'   area of the Colosseum, are ignored. Structures with no other value, such as
+#'   Stonehenge, are left out. A few qualifiers describe the whole structure
+#'   (e.g. "height to pinnacle" for the Eiffel Tower, or "dam" for the Hoover
+#'   Dam) and are not ignored.
+#' - Wikidata doesn't always say when a value is for a component, such as a tower
+#'   of a larger building, so some values may describe part of a structure.
+#' - If a structure has several values for a measurement, an architectural
+#'   height is used for `height`, and otherwise the largest value.
+#' - Values that are out of range for a structure (e.g. an area of less than 100
+#'   square meters or more than 100 square kilometers for a notable building) are
+#'   set to missing.
+#' - Some structures are proposed, unfinished, or demolished, and Wikidata can
+#'   record planned dimensions.
+#'
+#' ## Improving the data
+#'
+#' Wikidata can be edited by anyone, so wrong values can be fixed at the source
+#' for everyone who uses them. `data-raw/wikidata_issues.csv` in the
+#' [source repository](https://github.com/elipousson/weirdunits) lists the
+#' values this table works around, with a link to each item. If you find a
+#' value that is wrong, correct it on Wikidata and cite a source. Add an
+#' "applies to part" qualifier to a measurement that is about a part of a
+#' structure. See [Wikidata:Introduction](https://www.wikidata.org/wiki/Wikidata:Introduction)
+#' to get started. Changes show up here when `data-raw/buildings.R` is run again.
+#'
+#' @format A tibble with one row per structure and these columns:
+#' \describe{
+#'   \item{qid}{Wikidata item ID, e.g. `"Q243"`.}
+#'   \item{name}{Title of the English Wikipedia article. This is a good `name`
+#'     for [install_weird_unit()].}
+#'   \item{label}{English label on Wikidata.}
+#'   \item{description}{English description on Wikidata.}
+#'   \item{class}{Type of structure, e.g. `"skyscraper"`. Structures that are
+#'     in more than one class have the first of the classes in the order they
+#'     are searched, from the most to the least specific.}
+#'   \item{sitelinks}{Number of Wikimedia sites with a page about the structure.}
+#'   \item{height, length, width, diameter}{Length [units][units::as_units] in
+#'     meters.}
+#'   \item{area}{Area in square meters.}
+#'   \item{volume}{Volume in cubic meters.}
+#'   \item{mass}{Mass in kilograms.}
+#' }
+#' Missing measurements are `NA`. The date the data was retrieved is stored in
+#' `attr(, "retrieved")`.
+#'
+#' @source Wikidata Query Service, <https://query.wikidata.org/>. Wikidata is
+#'   available under the CC0 license.
+#' @examples
+#' # How many Eiffel Towers tall is the tallest structure in the table?
+#' eiffel_tower <- subset(notable_structures, name == "Eiffel Tower")
+#'
+#' install_weird_unit(
+#'   eiffel_tower$name,
+#'   def = eiffel_tower$height,
+#'   symbol_fmt = "full"
+#' )
+#'
+#' tallest <- notable_structures[which.max(notable_structures$height), ]
+#' units::set_units(tallest$height, "Eiffel_Tower", mode = "standard")
+"notable_structures"
