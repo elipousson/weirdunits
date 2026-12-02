@@ -4,8 +4,26 @@
 \name{weirdunits-package}
 \alias{weirdunits}
 \alias{weirdunits-package}
-\title{weirdunits: What the Package Does (Title Case)}
+\title{weirdunits: Define Unusual Units of Measurement Using Wikidata}
 \description{
-More about what it does (maybe more than one line) Use four spaces when indenting paragraphs within the Description.
+Look up quantities such as lengths, areas, and masses for items in 'Wikidata' \url{https://www.wikidata.org/} and install them as custom units for the 'units' package. This makes it possible to convert measurements into unconventional units such as horse lengths, football pitches, or national parks.
+}
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/elipousson/weirdunits}
+  \item \url{https://elipousson.github.io/weirdunits/}
+  \item Report bugs at \url{https://github.com/elipousson/weirdunits/issues}
+}
+
+}
+\author{
+\strong{Maintainer}: Eli Pousson \email{eli.pousson@gmail.com} (\href{https://orcid.org/0000-0001-8280-1706}{ORCID}) [copyright holder]
+
+Authors:
+\itemize{
+  \item Eli Pousson \email{eli.pousson@gmail.com} (\href{https://orcid.org/0000-0001-8280-1706}{ORCID}) [copyright holder]
+}
+
 }
 \keyword{internal}

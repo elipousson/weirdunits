@@ -2,14 +2,85 @@
 % Please edit documentation in R/tidywikidatar.R
 \name{tw_get_qualified_property}
 \alias{tw_get_qualified_property}
-\title{Get properties and qualifiers for a}
+\title{Get properties and qualifiers for Wikidata entities}
 \usage{
 tw_get_qualified_property(data, property_id, language = "en")
 }
 \arguments{
 \item{data}{A vector of Wikidata entity ID values or a data frame returned by
-[tidywikidatar::tw_get_wikipedia_page_qid()] that has a column named "qid".}
+\code{\link[tidywikidatar:tw_get_wikipedia_page_qid]{tidywikidatar::tw_get_wikipedia_page_qid()}} that has a column named
+"qid".}
+
+\item{property_id}{A single Wikidata property ID, e.g. \code{"P2048"} (height).
+See \link{unit_property} and \link{wikidata_quantity_property} for properties that
+take a unit.}
+
+\item{language}{Language code used for labels. Default is \code{"en"}.}
+}
+\value{
+A list with three elements:
+\itemize{
+\item \code{data}: \code{data} as supplied.
+\item \code{properties}: A tibble with one row per statement and the columns \code{id},
+\code{property}, \code{value}, \code{rank}, \code{unit} (Wikidata ID of the unit), \code{unit_label},
+and \code{unit_value}. \code{unit_value} is a list column of
+\link[units:as_units]{units} objects, or \code{NA} where the value has no unit or
+the unit can't be converted (a warning is thrown for the latter). Pass an
+element to \code{\link[=install_weird_unit]{install_weird_unit()}} to define a unit.
+\item \code{qualifiers}: A tibble with one row per qualifier and the columns \code{id},
+\code{who}, \code{property}, \code{did}, \code{qualifier_id}, \code{what}, \code{qualifier_property},
+\code{how}, \code{qualifier_value}, \code{value}, \code{date}, and \code{set}. Zero rows if there
+are no qualifiers. \code{date} is only filled in for qualifiers that are
+times (such as start time), as a \link[messydates:mdate]{messydates::mdate} that keeps the
+precision and handles years before the common era (see
+\code{\link[=as_weird_date]{as_weird_date()}}), or as a character vector of EDTF dates if
+messydates isn't installed. For times, \code{value} is the timestamp's date
+as Wikidata numbers it (a minus sign marks years before the common era,
+and there is no year 0), without its precision.
+}
 }
 \description{
-Get properties and qualifiers for a
+Gets the values of a property, the units of quantity values (as
+\link[units:as_units]{units} objects), and any qualifiers for one or more
+Wikidata entities.
+}
+\details{
+The result always has the same three elements and columns, so it is safe to
+index (e.g. \code{result$properties$unit_value[[1]]}) without checking which parts
+were found. When the property isn't found for any entity, \code{properties} and
+\code{qualifiers} are zero-row tibbles and a warning is thrown.
+
+This function needs the tidywikidatar and httr2 packages, which weirdunits
+only suggests. You are asked to install them if they are missing.
+\subsection{Limiting requests}{
+
+Wikidata is queried once per entity (and once per qualifier), so large
+inputs are slow and may be rate limited. To keep requests down:
+\itemize{
+\item Turn on the tidywikidatar cache with \code{\link[tidywikidatar:tw_enable_cache]{tidywikidatar::tw_enable_cache()}} and
+\code{\link[tidywikidatar:tw_set_cache_folder]{tidywikidatar::tw_set_cache_folder()}}, e.g. using
+\code{tools::R_user_dir("weirdunits", "cache")}, so values are only requested
+once.
+\item Identify yourself with \code{\link[tidywikidatar:tw_set_user_agent]{tidywikidatar::tw_set_user_agent()}}, as Wikimedia
+asks and rate limits clients that don't. This is used for the requests made
+by this package and by tidywikidatar.
+\item Set the option \code{weirdunits.wikidata_wait} to the number of seconds to wait
+between requests (default \code{0.25}) and \code{weirdunits.wikidata_retry} to the
+number of times to try a request that is rate limited (default \code{3},
+tidywikidatar's default is 10).
+}
+
+Items fetched by this package are also kept for the rest of the R session.
+}
+}
+\examples{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+qid <- tidywikidatar::tw_get_wikipedia_page_qid(
+  "https://en.wikipedia.org/wiki/Horse_length"
+)
+
+horse_length <- tw_get_qualified_property(qid, unit_property$conversion_to_SI_unit)
+
+horse_length$properties
+\dontshow{\}) # examplesIf}
 }
