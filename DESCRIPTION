@@ -27,6 +27,7 @@ Imports:
 Suggests:
     httr2,
     lubridate,
+    messydates,
     testthat (>= 3.0.0),
     tidywikidatar,
     withr
