@@ -50,8 +50,13 @@
 #'     element to [install_weird_unit()] to define a unit.
 #'   - `qualifiers`: A tibble with one row per qualifier and the columns `id`,
 #'     `who`, `property`, `did`, `qualifier_id`, `what`, `qualifier_property`,
-#'     `how`, `qualifier_value`, `value`, and `set`. Zero rows if there are no
-#'     qualifiers.
+#'     `how`, `qualifier_value`, `value`, `date`, and `set`. Zero rows if there
+#'     are no qualifiers. `date` is only filled in for qualifiers that are
+#'     times (such as start time), as a [messydates::mdate] that keeps the
+#'     precision and handles years before the common era (see
+#'     [as_weird_date()]), or as a character vector of EDTF dates if
+#'     messydates isn't installed. `value` has the date without its sign or
+#'     precision.
 #'
 #' @examplesIf interactive()
 #' qid <- tidywikidatar::tw_get_wikipedia_page_qid(
@@ -256,6 +261,17 @@ get_qualifiers <- function(properties, language) {
     unname(rlang::set_names(out, id_labels)[property])
   }
 
+  time_details <- qualifier_time_details(qualifiers, items)
+  edtf <- wikidata_time_to_edtf(
+    dplyr::if_else(
+      is.na(time_details[["precision"]]),
+      NA_character_,
+      qualifiers[["qualifier_value"]]
+    ),
+    precision = time_details[["precision"]],
+    calendar = time_details[["calendar"]]
+  )
+
   # from tidywikidatar documentation
   qualifiers |>
     dplyr::transmute(
@@ -280,6 +296,88 @@ get_qualifiers <- function(properties, language) {
           pattern = "[[:digit:]]{4}-[[:digit:]]{2}-[[:digit:]]{2}"
         )
       ),
+      date = as_date_column(edtf),
       set = as.integer(.data$set)
     )
+}
+
+#' Find the precision and calendar of time qualifiers
+#'
+#' [tidywikidatar::tw_get_qualifiers()] only keeps the timestamp, so
+#' `+1900-00-00` could be a year, a decade, or a century. This looks up the
+#' qualifier in the item, which has the precision and calendar. A statement is
+#' matched by `set` (its position in the item), qualifier property, and
+#' timestamp.
+#' @param qualifiers Tibble from [tidywikidatar::tw_get_qualifiers()].
+#' @param items Items by ID, in the structure `get_qualifiers()` passes to
+#'   `id_l`.
+#' @returns A tibble with `precision` and `calendar` (`NA` if the qualifier
+#'   isn't a time or can't be found) for each row of `qualifiers`.
+#' @noRd
+qualifier_time_details <- function(qualifiers, items) {
+  # tidywikidatar drops the plus sign of positive years
+  strip_sign <- \(x) sub("^[+]", "", x)
+
+  n <- nrow(qualifiers)
+  types <- qualifiers[["qualifier_value_type"]] %||% rep(NA_character_, n)
+  # Without a type, go by what the value looks like
+  looks_like_time <- grepl(
+    "^[+-]?[0-9]{4,}-[0-9]{2}-[0-9]{2}T",
+    qualifiers[["qualifier_value"]]
+  )
+  types[is.na(types) & looks_like_time] <- "time"
+
+  details <- purrr::pmap(
+    list(
+      qualifiers[["id"]],
+      qualifiers[["property"]],
+      qualifiers[["set"]],
+      qualifiers[["qualifier_property"]],
+      qualifiers[["qualifier_value"]],
+      types
+    ),
+    \(id, property, set, qualifier_property, qualifier_value, type) {
+      missing <- list(precision = NA_real_, calendar = NA_character_)
+
+      if (!identical(type, "time") || is.na(set)) {
+        return(missing)
+      }
+
+      statement <- items[[id]][[id]][["claims"]][[property]][[set]]
+      candidates <- statement[["qualifiers"]][[qualifier_property]]
+
+      for (candidate in candidates) {
+        value <- candidate[["datavalue"]][["value"]]
+
+        if (identical(strip_sign(value[["time"]]), strip_sign(qualifier_value))) {
+          return(list(
+            precision = as.numeric(value[["precision"]] %||% NA_real_),
+            calendar = as.character(value[["calendarmodel"]] %||% NA_character_)
+          ))
+        }
+      }
+
+      missing
+    }
+  )
+
+  tibble::tibble(
+    precision = purrr::map_dbl(details, "precision"),
+    calendar = purrr::map_chr(details, "calendar")
+  )
+}
+
+#' Messy dates if messydates is installed, otherwise EDTF strings
+#' @noRd
+as_date_column <- function(edtf) {
+  if (is_messydates_installed()) {
+    return(messydates::as_messydate(edtf))
+  }
+
+  edtf
+}
+
+#' @noRd
+is_messydates_installed <- function() {
+  rlang::is_installed("messydates")
 }

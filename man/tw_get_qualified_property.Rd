@@ -29,8 +29,13 @@ the unit can't be converted (a warning is thrown for the latter). Pass an
 element to \code{\link[=install_weird_unit]{install_weird_unit()}} to define a unit.
 \item \code{qualifiers}: A tibble with one row per qualifier and the columns \code{id},
 \code{who}, \code{property}, \code{did}, \code{qualifier_id}, \code{what}, \code{qualifier_property},
-\code{how}, \code{qualifier_value}, \code{value}, and \code{set}. Zero rows if there are no
-qualifiers.
+\code{how}, \code{qualifier_value}, \code{value}, \code{date}, and \code{set}. Zero rows if there
+are no qualifiers. \code{date} is only filled in for qualifiers that are
+times (such as start time), as a \link[messydates:mdate]{messydates::mdate} that keeps the
+precision and handles years before the common era (see
+\code{\link[=as_weird_date]{as_weird_date()}}), or as a character vector of EDTF dates if
+messydates isn't installed. \code{value} has the date without its sign or
+precision.
 }
 }
 \description{

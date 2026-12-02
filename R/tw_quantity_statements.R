@@ -104,6 +104,7 @@ empty_qualifiers <- function() {
     how = character(),
     qualifier_value = character(),
     value = character(),
+    date = character(),
     set = integer()
   )
 }
