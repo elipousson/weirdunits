@@ -132,6 +132,9 @@ test_that("get_qualifiers() adds dates that keep their precision", {
   )
   expect_named(out, names(empty_qualifiers()))
 
+  # `value` keeps the minus sign of years before the common era, so 49 BCE
+  # isn't read as 49 CE, and drops the plus sign
+  expect_equal(out$value, c("-0049-10-01", "-0044-03-15", "1900-00-00"))
 })
 
 test_that("get_qualifiers() returns date strings without messydates", {

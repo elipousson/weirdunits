@@ -34,8 +34,9 @@ are no qualifiers. \code{date} is only filled in for qualifiers that are
 times (such as start time), as a \link[messydates:mdate]{messydates::mdate} that keeps the
 precision and handles years before the common era (see
 \code{\link[=as_weird_date]{as_weird_date()}}), or as a character vector of EDTF dates if
-messydates isn't installed. \code{value} has the date without its sign or
-precision.
+messydates isn't installed. For times, \code{value} is the timestamp's date
+as Wikidata numbers it (a minus sign marks years before the common era,
+and there is no year 0), without its precision.
 }
 }
 \description{

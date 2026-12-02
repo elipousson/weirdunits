@@ -55,8 +55,9 @@
 #'     times (such as start time), as a [messydates::mdate] that keeps the
 #'     precision and handles years before the common era (see
 #'     [as_weird_date()]), or as a character vector of EDTF dates if
-#'     messydates isn't installed. `value` has the date without its sign or
-#'     precision.
+#'     messydates isn't installed. For times, `value` is the timestamp's date
+#'     as Wikidata numbers it (a minus sign marks years before the common era,
+#'     and there is no year 0), without its precision.
 #'
 #' @examplesIf interactive()
 #' qid <- tidywikidatar::tw_get_wikipedia_page_qid(
@@ -293,7 +294,8 @@ get_qualifiers <- function(properties, language) {
         )),
         stringr::str_extract(
           string = .data$qualifier_value,
-          pattern = "[[:digit:]]{4}-[[:digit:]]{2}-[[:digit:]]{2}"
+          # Keep the minus sign of years before the common era
+          pattern = "-?[[:digit:]]{4}-[[:digit:]]{2}-[[:digit:]]{2}"
         )
       ),
       date = as_date_column(edtf),
